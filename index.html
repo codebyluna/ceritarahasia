@@ -4,13 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Cerita</title>
+<title>Untukmu</title>
 <style>
-html, body { height: 100%; margin: 0; background: #b9603a; overflow: hidden; }
+html, body { height: 100%; margin: 0; background: #0f0d0c; overflow: hidden; }
 iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; }
+#pemutar {
+  position: fixed; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 28px); padding: 7px 7px 7px 10px; border-radius: 999px;
+  background: #4a1c0b; color: #fff; font: 14px/1.25 system-ui, sans-serif; box-shadow: 0 4px 14px #0004;
+}
+#pemutar[hidden] { display: none; }
+#piringan { flex: none; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(#e8873a 0 26%, #111 28% 60%, #333 62%); }
+#namaLagu { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#putar { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #f3dfc1; color: #8e2622; cursor: pointer; }
+#putar svg { display: block; width: 22px; margin: auto; }
+#putar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.main #piringan { animation: putar 4s linear infinite; }
+@keyframes putar { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .main #piringan { animation: none; } }
 </style>
 </head>
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbykQm6-xRhDUDJM0FwKKK1JYLVv2O2KDV7RB6b5z8Uog-kxxqCpgBzkKJD0gpjVTz5m/exec" title="Cerita"></iframe>
+
+<!-- Musik: unggah musik.mp3 di sebelah file ini. Tanpa file itu, pemutarnya tidak muncul. -->
+<div id="pemutar" hidden>
+  <span id="piringan"></span>
+  <span id="namaLagu">Lagu untukmu</span>
+  <button id="putar" type="button"></button>
+</div>
+<audio id="lagu" src="musik.mp3" preload="metadata" loop></audio>
+<script>
+const lagu = document.getElementById('lagu'), putar = document.getElementById('putar'), pemutar = document.getElementById('pemutar');
+function gambar() {
+  pemutar.classList.toggle('main', !lagu.paused);
+  putar.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + (lagu.paused ? 'M8 5v14l11-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z') + '"/></svg>';
+  putar.setAttribute('aria-label', lagu.paused ? 'Putar musik' : 'Jeda musik');
+}
+const siap = () => { gambar(); pemutar.hidden = false; };
+lagu.volume = .5;
+lagu.onplay = lagu.onpause = gambar;
+lagu.onloadedmetadata = siap;
+if (lagu.readyState > 0) siap();
+putar.onclick = () => lagu.paused ? lagu.play().catch(() => {}) : lagu.pause();
+</script>
 </body>
 </html>
